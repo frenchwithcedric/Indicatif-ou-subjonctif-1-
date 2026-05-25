@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expertise Syntaxique : Mobilité du Futur</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #d4af37; --bg: #f4f7f6; --text: #333; }
+        body { font-family: 'Georgia', serif; background-color: var(--bg); color: var(--text); padding: 40px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 50px; border-radius: 2px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; }
+        h1 { text-align: center; font-weight: normal; letter-spacing: 1px; color: var(--primary); text-transform: uppercase; font-size: 1.6rem; border-bottom: 1px solid var(--accent); padding-bottom: 20px; }
+        .sentence { margin-bottom: 30px; font-size: 1.1rem; line-height: 1.8; }
+        .btn-group { display: inline-flex; gap: 10px; margin: 0 10px; vertical-align: middle; }
+        button.option { background: none; border: 1px solid #ccc; padding: 5px 15px; cursor: pointer; transition: 0.3s; font-family: inherit; font-size: 1rem; color: #666; }
+        button.option:hover { border-color: var(--accent); color: var(--accent); }
+        button.selected { background: var(--primary); color: white !important; border-color: var(--primary); }
+        #submit-btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; margin-top: 40px; }
+        #result { margin-top: 40px; display: none; padding: 20px; border-top: 2px solid var(--primary); }
+        .feedback { margin-bottom: 15px; padding: 15px; font-size: 0.95rem; }
+        .correct { border-left: 4px solid #27ae60; background: #f0fff4; }
+        .wrong { border-left: 4px solid #e74c3c; background: #fff5f5; }
+        .rule-card { background: #f9f9f9; padding: 25px; margin-top: 30px; border: 1px solid #eee; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Analyse Critique : La Transition Énergétique</h1>
+    <p style="text-align: center; color: #888; margin-bottom: 40px;">Niveau B2 - Maîtrise des modes verbaux</p>
+
+    <div id="quiz"></div>
+
+    <button id="submit-btn" onclick="checkAnswers()">Soumettre l'analyse</button>
+
+    <div id="result">
+        <h2>Rapport d'évaluation</h2>
+        <div id="feedback-content"></div>
+        <div class="rule-card">
+            <strong>Mémento grammatical :</strong> L'indicatif s'impose pour les verbes exprimant une certitude ou une évidence objective. Le subjonctif est requis pour exprimer la nécessité, la possibilité, l'impossibilité ou le doute. <br><br>
+            <em>Note sur le 1er groupe :</em> À la 1re et 2e personnes du pluriel, on distingue l'indicatif (nous étudions) du subjonctif par l'ajout d'un "i" (que nous étudiions).
+        </div>
+    </div>
+</div>
+
+<script>
+    // L'ordre des options est désormais aléatoire ou varié, 'correctIndex' désigne la bonne réponse
+    const questions = [
+        { intro: "Il est indéniable que nous", options: ["réduisions", "réduisons"], correctIndex: 1, text: "considérablement nos émissions avec l'hybride.", mode: "indicatif" },
+        { intro: "Il est obligatoire que le système autonome", options: ["conduise", "conduit"], correctIndex: 0, text: "le passager sans intervention.", mode: "subjonctif" },
+        { intro: "Il va de soi que l'investissement initial", options: ["vaille", "vaut"], correctIndex: 1, text: "un certain sacrifice financier.", mode: "indicatif" },
+        { intro: "Il est urgent que vous", options: ["choisissiez", "choisissez"], correctIndex: 0, text: "des modes de transport décarbonés.", mode: "subjonctif" },
+        { intro: "Il se peut que la batterie au sodium", options: ["puisse", "peut"], correctIndex: 0, text: "révolutionner le marché.", mode: "subjonctif" },
+        { intro: "Il faudrait que nous", options: ["prenons", "prenions"], correctIndex: 1, text: "conscience de l'impact des terres rares.", mode: "subjonctif" },
+        { intro: "Il est certain que l'industrie", options: ["voit", "voie"], correctIndex: 0, text: "une opportunité dans l'électrification.", mode: "indicatif" },
+        { intro: "Il est possible qu'un nouveau prototype", options: ["sort", "sorte"], correctIndex: 1, text: "des usines dès demain.", mode: "subjonctif" },
+        { intro: "Il est impossible que le moteur thermique", options: ["finisse", "finit"], correctIndex: 0, text: "sa carrière avant 2035.", mode: "subjonctif" },
+        { intro: "Il est douteux que le grand public", options: ["connaît", "connaisse"], correctIndex: 1, text: "les détails du cycle de vie des batteries.", mode: "subjonctif" }
+    ];
+
+    function init() {
+        const container = document.getElementById('quiz');
+        questions.forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = 'sentence';
+            div.innerHTML = `${i+1}. <strong>${q.intro}</strong> 
+                <div class="btn-group" id="q${i}">
+                    <button class="option" onclick="select(${i}, 0)">${q.options[0]}</button>
+                    <button class="option" onclick="select(${i}, 1)">${q.options[1]}</button>
+                </div> 
+                ${q.text}`;
+            container.appendChild(div);
+        });
+    }
+
+    let answers = {};
+    window.select = (qI, oI) => {
+        answers[qI] = oI;
+        document.querySelectorAll(`#q${qI} .option`).forEach((b, i) => b.classList.toggle('selected', i === oI));
+    }
+
+    window.checkAnswers = () => {
+        if(Object.keys(answers).length < questions.length) return alert("Veuillez compléter l'exercice.");
+        const fb = document.getElementById('feedback-content');
+        fb.innerHTML = "";
+        let score = 0;
+
+        questions.forEach((q, i) => {
+            const isCorrect = answers[i] === q.correctIndex;
+            if(isCorrect) score++;
+            
+            const div = document.createElement('div');
+            div.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            div.innerHTML = `<strong>Phrase ${i+1}</strong> : ${isCorrect ? 'Excellent.' : 'Erreur.'} L'expression "${q.intro.split(' que')[0]} que" exprime ${q.mode === 'indicatif' ? 'une certitude' : 'une modalité (obligation, doute ou possibilité)'}, ce qui requiert l'<strong>${q.mode}</strong>. <br> 
+                La forme correcte était : <em>${q.options[q.correctIndex]}</em>.`;
+            fb.appendChild(div);
+        });
+
+        document.getElementById('result').style.display = 'block';
+        window.scrollTo({ top: document.getElementById('result').offsetTop, behavior: 'smooth' });
+    }
+    init();
+</script>
+</body>
+</html>
